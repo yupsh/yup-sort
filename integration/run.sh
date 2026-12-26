@@ -9,7 +9,7 @@
 # LC_ALL=C is exported so GNU `sort` uses raw byte ordering (not locale
 # collation), matching yup-sort's byte-lexical comparison; without it the two
 # would disagree on case/locale-sensitive orderings.
-set -eu
+set -o errexit -o nounset
 export LC_ALL=C
 
 fails=0
@@ -129,24 +129,24 @@ v1.1
 v2.0
 ' -V
 
-# -k / -t: single-field compare. yup-sort's -k N selects ONLY field N; GNU's
-# equivalent single-field spelling is -kN,N with the same -t delimiter.
+# -k / -t: compare one field. -k N goes to the end of the line and -k N,N is one
+# field.
 parityref 'field comma -k2 -t,' 'x,3
 y,1
 z,2
-' '-k 2 -t ,' '-k2,2 -t,'
+' '-k 2 -t ,' '-k 2 -t ,'
 
 parityref 'field colon numeric -k2 -t:' 'a:10
 b:2
 c:100
-' '-k 2 -t : -n' '-k2,2 -t: -n'
+' '-k 2,2 -t : -n' '-k2,2 -t: -n'
 
 # -s with -k: stable sort preserves input order of equal keys.
 parityref 'stable field -s -k1 -t:' 'b:2
 a:3
 b:1
 a:1
-' '-s -k 1 -t :' '-s -k1,1 -t:'
+' '-s -k 1,1 -t :' '-s -k1,1 -t:'
 
 # Multiple FILE operands are concatenated then sorted (parity via /dev/stdin is
 # awkward in a pipe; assert the documented concatenate-then-sort contract).
